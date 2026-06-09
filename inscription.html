@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - EcoEnergy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        :root {
+            --bleu-principal: #2563eb;
+            --bleu-fonce: #1e40af;
+            --vert-principal: #10b981;
+            --vert-fonce: #059669;
+            --blanc: #ffffff;
+            --gris-clair: #f3f4f6;
+            --gris-texte: #4b5563;
+            --rouge-erreur: #ef4444;
+        }
+
+        .register-container {
+            background: var(--blanc);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo i {
+            font-size: 3rem;
+            color: var(--vert-principal);
+            background: var(--gris-clair);
+            padding: 0.8rem;
+            border-radius: 60px;
+        }
+
+        .logo h2 {
+            margin-top: 0.8rem;
+            color: var(--bleu-principal);
+            font-size: 1.8rem;
+        }
+
+        .logo span {
+            color: var(--vert-principal);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            color: var(--bleu-fonce);
+            font-size: 0.9rem;
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--bleu-principal);
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.8rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--vert-principal);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .btn-register {
+            width: 100%;
+            background: var(--vert-principal);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 0.8rem;
+        }
+
+        .btn-register:hover {
+            background: var(--vert-fonce);
+            transform: translateY(-2px);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: var(--rouge-erreur);
+            padding: 0.8rem;
+            border-radius: 16px;
+            margin-bottom: 1.2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: var(--vert-fonce);
+            padding: 0.8rem;
+            border-radius: 16px;
+            margin-bottom: 1.2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .login-link a {
+            color: var(--bleu-principal);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            color: var(--vert-principal);
+        }
+
+        .back-home {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .back-home a {
+            color: var(--gris-texte);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .info-text {
+            font-size: 0.75rem;
+            color: var(--gris-texte);
+            margin-top: 0.3rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo">
+            <i class="fas fa-bolt"></i>
+            <h2>Eco<span>Energy</span></h2>
+            <p style="color: var(--gris-texte); margin-top: 0.3rem;">Créez votre compte gratuitement</p>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message"></div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Nom complet</label>
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="nom" required placeholder="Charles KOTCHONI">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Adresse email</label>
+                <div class="input-icon">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" required placeholder="visckitc@gmail.com">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Mot de passe</label>
+                <div class="input-icon">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="password" required placeholder="Minimum 6 caractères">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-check-circle"></i> Confirmer le mot de passe</label>
+                <div class="input-icon">
+                    <i class="fas fa-check"></i>
+                    <input type="password" id="confirm-password" required placeholder="Répétez le mot de passe">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register"><i class="fas fa-user-plus"></i> Créer mon compte</button>
+        </form>
+
+        <div class="login-link">
+            Déjà inscrit ? <a href="connexion.html">Connectez-vous ici</a>
+        </div>
+
+        <div class="back-home">
+            <a href="index.html"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+        </div>
+
+        <div class="info-text">
+            <i class="fas fa-shield-alt"></i> Vos données sont sécurisées
+        </div>
+    </div>
+
+   <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('registerForm');
+        const errorDiv = document.getElementById('error-message');
+        const successDiv = document.getElementById('success-message');
+        
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            
+            const nom = document.getElementById('nom').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const btn = document.querySelector('.btn-register');
+            
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            // Validations
+            if (!nom || nom.length < 2) {
+                errorDiv.textContent = 'Le nom doit contenir au moins 2 caractères';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!email || !email.includes('@')) {
+                errorDiv.textContent = 'Veuillez entrer un email valide';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!password || password.length < 6) {
+                errorDiv.textContent = 'Le mot de passe doit contenir au moins 6 caractères';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Les mots de passe ne correspondent pas';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Création en cours...';
+            
+            try {
+                const apiUrl = 'register.php';
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        nom: nom,
+                        email: email,
+                        password: password,
+                        confirm_password: confirmPassword,
+                        tarif_kWh: 0.20
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Afficher le message de succès
+                    successDiv.textContent = result.message;
+                    successDiv.style.display = 'block';
+                    
+                    // Rediriger vers la page de connexion après 2 secondes
+                    setTimeout(() => {
+                        window.location.href = result.data.redirect || 'connexion.html';
+                    }, 2000);
+                } else {
+                    errorDiv.textContent = result.message;
+                    errorDiv.style.display = 'block';
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-user-plus"></i> Créer mon compte';
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                errorDiv.innerHTML = '❌ Erreur de connexion au serveur. Vérifiez que XAMPP est démarré.';
+                errorDiv.style.display = 'block';
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-user-plus"></i> Créer mon compte';
+            }
+        });
+    });
+</script>
+</body>
+</html>

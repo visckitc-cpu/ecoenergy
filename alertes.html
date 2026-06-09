@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertes - EcoEnergy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'Poppins', sans-serif; background: linear-gradient(135deg, #f0f9ff 0%, #e6f0fa 100%); color: #1f2937; }
+        :root {
+            --bleu-principal: #0f3b5f;
+            --bleu-clair: #1e6f9f;
+            --vert-principal: #2e8b57;
+            --blanc: #ffffff;
+            --gris-texte: #334155;
+            --gris-bordure: #e2e8f0;
+            --ombre: 0 20px 35px -12px rgba(0,0,0,0.1);
+            --rouge-alerte: #dc2626;
+            --orange-warning: #f59e0b;
+        }
+        /* Sidebar */
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 260px; height: 100%;
+            background: var(--blanc); box-shadow: 2px 0 15px rgba(0,0,0,0.05); z-index: 100;
+        }
+        .sidebar-header { padding: 1.8rem 1.5rem; text-align: center; border-bottom: 1px solid var(--gris-bordure); }
+        .sidebar-header i { font-size: 2rem; color: var(--vert-principal); }
+        .sidebar-header h2 { margin-top: 0.5rem; color: var(--bleu-principal); font-size: 1.4rem; }
+        .nav-menu { padding: 1.5rem 0; }
+        .nav-item {
+            padding: 0.8rem 1.8rem; display: flex; align-items: center; gap: 0.8rem;
+            color: var(--gris-texte); text-decoration: none; transition: 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: #eef2ff; color: var(--bleu-principal);
+            border-left-color: var(--vert-principal); font-weight: 600;
+        }
+        .logout-btn {
+            position: absolute; bottom: 1.5rem; left: 1rem; right: 1rem;
+            background: #fee2e2; color: #dc2626; border: none; border-radius: 40px;
+            padding: 0.7rem; cursor: pointer; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .main-content { margin-left: 260px; padding: 2rem; }
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+        .welcome h1 { font-size: 1.8rem; color: var(--bleu-principal); font-weight: 600; }
+        .user-info {
+            background: var(--blanc); padding: 0.5rem 1.2rem; border-radius: 60px;
+            display: flex; align-items: center; gap: 0.8rem; box-shadow: var(--ombre);
+        }
+        .counters {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .counter-card {
+            background: var(--blanc); border-radius: 28px; padding: 1.2rem 1.8rem;
+            display: flex; align-items: center; gap: 1rem; box-shadow: var(--ombre);
+        }
+        .counter-icon.critique { color: var(--rouge-alerte); font-size: 2.2rem; }
+        .counter-icon.moyenne { color: var(--orange-warning); font-size: 2.2rem; }
+        .counter-text h3 { font-size: 0.85rem; text-transform: uppercase; color: #64748b; }
+        .counter-text .value { font-size: 2rem; font-weight: 800; color: var(--bleu-principal); }
+        .section-title {
+            font-size: 1.3rem; margin: 1.5rem 0 1rem 0; color: var(--bleu-principal);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .alert-list { display: flex; flex-direction: column; gap: 1rem; }
+        .alert-card {
+            background: var(--blanc); border-radius: 24px; padding: 1.2rem 1.5rem;
+            box-shadow: var(--ombre); border-left: 8px solid;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap;
+        }
+        .alert-card.critique { border-left-color: var(--rouge-alerte); }
+        .alert-card.moyenne { border-left-color: var(--orange-warning); }
+        .alert-info { flex: 1; }
+        .alert-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem; }
+        .alert-appareil { font-size: 0.8rem; color: var(--gris-texte); margin-bottom: 0.3rem; }
+        .alert-date { font-size: 0.7rem; color: #94a3b8; margin-bottom: 0.5rem; }
+        .alert-message { font-size: 0.85rem; color: var(--gris-texte); background: #fef3c7; display: inline-block; padding: 0.2rem 0.8rem; border-radius: 30px; }
+        .empty { text-align: center; padding: 2rem; background: var(--blanc); border-radius: 28px; color: var(--gris-texte); }
+        .refresh-btn {
+            background: var(--bleu-clair); color: white; border: none;
+            padding: 0.4rem 1rem; border-radius: 40px; cursor: pointer;
+            margin-left: 1rem;
+        }
+        @media (max-width: 768px) {
+            .sidebar { left: -260px; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-bolt"></i><h2>Eco<span style="color: var(--vert-principal);">Energy</span></h2></div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="appareils.html" class="nav-item"><i class="fas fa-plug"></i> Mes appareils</a>
+            <a href="historique.html" class="nav-item"><i class="fas fa-chart-line"></i> Historique</a>
+            <a href="couts.html" class="nav-item"><i class="fas fa-euro-sign"></i> Coûts & facture</a>
+            <a href="recommandations.html" class="nav-item"><i class="fas fa-lightbulb"></i> Recommandations</a>
+            <a href="alertes.html" class="nav-item active"><i class="fas fa-bell"></i> Alertes</a>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <div class="welcome">
+                <h1><i class="fas fa-bell"></i> Centre d'alertes</h1>
+                <p>Surveillance automatique de votre consommation</p>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="userName">Utilisateur</span>
+                <button class="refresh-btn" onclick="chargerAlertes()"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+
+        <!-- 2 compteurs -->
+        <div class="counters">
+            <div class="counter-card">
+                <div class="counter-icon critique"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="counter-text">
+                    <h3>Alertes critiques</h3>
+                    <div class="value" id="nbCritiques">0</div>
+                </div>
+            </div>
+            <div class="counter-card">
+                <div class="counter-icon moyenne"><i class="fas fa-clock"></i></div>
+                <div class="counter-text">
+                    <h3>Alertes moyennes</h3>
+                    <div class="value" id="nbMoyennes">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertes critiques -->
+        <div class="section-title"><i class="fas fa-exclamation-circle" style="color: var(--rouge-alerte);"></i> Alertes critiques 🔴</div>
+        <div id="critiquesList" class="alert-list">
+            <div class="empty">Chargement...</div>
+        </div>
+
+        <!-- Alertes moyennes -->
+        <div class="section-title"><i class="fas fa-clock" style="color: var(--orange-warning);"></i> Alertes moyennes 🟡</div>
+        <div id="moyennesList" class="alert-list">
+            <div class="empty">Chargement...</div>
+        </div>
+    </div>
+
+    <script>
+        async function checkAuth() {
+            try {
+                const res = await fetch('check-auth.php');
+                const data = await res.json();
+                if (!data.success) { window.location.href = 'connexion.html'; return false; }
+                document.getElementById('userName').innerText = data.data.nom;
+                return true;
+            } catch(e) { window.location.href = 'connexion.html'; return false; }
+        }
+
+        async function chargerAlertes() {
+            try {
+                const response = await fetch('get_alertes.php');
+                const result = await response.json();
+                if (!result.success) throw new Error(result.message);
+                const alertes = result.data;
+                const critiques = alertes.critiques || [];
+                const moyennes = alertes.moyennes || [];
+                document.getElementById('nbCritiques').innerText = critiques.length;
+                document.getElementById('nbMoyennes').innerText = moyennes.length;
+
+                // Affichage critiques
+                const critiquesContainer = document.getElementById('critiquesList');
+                if (critiques.length === 0) {
+                    critiquesContainer.innerHTML = '<div class="empty">✅ Aucune alerte critique</div>';
+                } else {
+                    critiquesContainer.innerHTML = '';
+                    critiques.forEach(alert => {
+                        const card = document.createElement('div');
+                        card.className = 'alert-card critique';
+                        card.innerHTML = `
+                            <div class="alert-info">
+                                <div class="alert-title">
+                                    <i class="fas fa-exclamation-triangle"></i> ${escapeHtml(alert.titre)}
+                                </div>
+                                <div class="alert-appareil"><i class="fas fa-plug"></i> Appareil : ${escapeHtml(alert.appareil_nom || 'Non spécifié')}</div>
+                                <div class="alert-date"><i class="fas fa-calendar-alt"></i> Déclenché le : ${new Date(alert.date).toLocaleString()}</div>
+                                <div class="alert-message"><i class="fas fa-tools"></i> Modifiez l'appareil dans Mes Appareils pour corriger</div>
+                            </div>
+                        `;
+                        critiquesContainer.appendChild(card);
+                    });
+                }
+
+                // Affichage moyennes
+                const moyennesContainer = document.getElementById('moyennesList');
+                if (moyennes.length === 0) {
+                    moyennesContainer.innerHTML = '<div class="empty">✅ Aucune alerte moyenne</div>';
+                } else {
+                    moyennesContainer.innerHTML = '';
+                    moyennes.forEach(alert => {
+                        const card = document.createElement('div');
+                        card.className = 'alert-card moyenne';
+                        card.innerHTML = `
+                            <div class="alert-info">
+                                <div class="alert-title">
+                                    <i class="fas fa-clock"></i> ${escapeHtml(alert.titre)}
+                                </div>
+                                <div class="alert-appareil"><i class="fas fa-plug"></i> Appareil : ${escapeHtml(alert.appareil_nom || 'Général')}</div>
+                                <div class="alert-date"><i class="fas fa-calendar-alt"></i> Déclenché le : ${new Date(alert.date).toLocaleString()}</div>
+                                <div class="alert-message"><i class="fas fa-tools"></i> Modifiez l'appareil dans Mes Appareils pour corriger</div>
+                            </div>
+                        `;
+                        moyennesContainer.appendChild(card);
+                    });
+                }
+            } catch(err) {
+                console.error(err);
+                document.getElementById('critiquesList').innerHTML = '<div class="empty">Erreur de chargement</div>';
+            }
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+        async function handleLogout() { await fetch('logout.php'); window.location.href = 'connexion.html'; }
+
+        window.onload = async () => {
+            if (await checkAuth()) chargerAlertes();
+        };
+    </script>
+</body>
+</html>

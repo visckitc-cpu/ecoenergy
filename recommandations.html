@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommandations - EcoEnergy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f0fa 100%);
+            color: #1f2937;
+        }
+        :root {
+            --bleu-principal: #0f3b5f;
+            --bleu-clair: #1e6f9f;
+            --vert-principal: #2e8b57;
+            --vert-clair: #3cb371;
+            --blanc: #ffffff;
+            --gris-fond: #f8fafc;
+            --gris-texte: #334155;
+            --gris-bordure: #e2e8f0;
+            --ombre: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+        /* Sidebar (identique aux autres pages) */
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 260px; height: 100%;
+            background: var(--blanc); backdrop-filter: blur(10px);
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05); z-index: 100;
+        }
+        .sidebar-header { padding: 1.8rem 1.5rem; text-align: center; border-bottom: 1px solid var(--gris-bordure); }
+        .sidebar-header i { font-size: 2rem; color: var(--vert-principal); }
+        .sidebar-header h2 { margin-top: 0.5rem; color: var(--bleu-principal); font-size: 1.4rem; }
+        .nav-menu { padding: 1.5rem 0; }
+        .nav-item {
+            padding: 0.8rem 1.8rem; display: flex; align-items: center; gap: 0.8rem;
+            color: var(--gris-texte); text-decoration: none; transition: 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: #eef2ff; color: var(--bleu-principal);
+            border-left-color: var(--vert-principal); font-weight: 600;
+        }
+        .logout-btn {
+            position: absolute; bottom: 1.5rem; left: 1rem; right: 1rem;
+            background: #fee2e2; color: #dc2626; border: none; border-radius: 40px;
+            padding: 0.7rem; cursor: pointer; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { background: #fecaca; transform: scale(0.98); }
+        /* Main content */
+        .main-content { margin-left: 260px; padding: 2rem; }
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+        .welcome h1 { font-size: 1.8rem; color: var(--bleu-principal); font-weight: 600; }
+        .welcome p { color: var(--gris-texte); margin-top: 0.3rem; }
+        .user-info {
+            background: var(--blanc); padding: 0.5rem 1.2rem; border-radius: 60px;
+            display: flex; align-items: center; gap: 0.8rem; box-shadow: var(--ombre);
+        }
+        .user-info i { font-size: 1.8rem; color: var(--bleu-clair); }
+        /* Résumé rapide (2 cartes) */
+        .summary-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .summary-card {
+            background: var(--blanc); border-radius: 28px; padding: 1.3rem 1.8rem;
+            box-shadow: var(--ombre); display: flex; align-items: center; gap: 1rem;
+        }
+        .summary-icon { font-size: 2.5rem; color: var(--vert-principal); }
+        .summary-text h3 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; }
+        .summary-text .value { font-size: 2rem; font-weight: 800; color: var(--bleu-principal); }
+        /* Liste des recommandations */
+        .rec-list {
+            display: flex; flex-direction: column; gap: 1.2rem;
+        }
+        .rec-card {
+            background: var(--blanc); border-radius: 24px; padding: 1.2rem 1.5rem;
+            box-shadow: var(--ombre); transition: transform 0.2s;
+            border-left: 6px solid var(--vert-principal);
+        }
+        .rec-card:hover { transform: translateX(5px); }
+        .rec-header {
+            display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem;
+        }
+        .rec-header i { font-size: 1.6rem; color: var(--bleu-clair); }
+        .rec-header h3 { font-size: 1.2rem; color: var(--bleu-principal); }
+        .rec-appareil {
+            display: inline-block; background: #e0f2fe; padding: 0.2rem 0.8rem;
+            border-radius: 30px; font-size: 0.75rem; font-weight: 600;
+            margin-bottom: 0.8rem; color: var(--bleu-clair);
+        }
+        .rec-desc { color: var(--gris-texte); margin-bottom: 0.8rem; line-height: 1.4; }
+        .rec-economy {
+            font-weight: 700; color: var(--vert-principal);
+            background: #e6f7e6; display: inline-block;
+            padding: 0.3rem 1rem; border-radius: 40px; font-size: 0.85rem;
+        }
+        .refresh-btn {
+            background: var(--bleu-clair); color: white; border: none;
+            padding: 0.4rem 1rem; border-radius: 40px; cursor: pointer;
+            margin-left: 1rem; transition: 0.2s;
+        }
+        .refresh-btn:hover { background: var(--bleu-principal); }
+        @media (max-width: 768px) {
+            .sidebar { left: -260px; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-bolt"></i><h2>Eco<span style="color: var(--vert-principal);">Energy</span></h2></div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="appareils.html" class="nav-item"><i class="fas fa-plug"></i> Mes appareils</a>
+            <a href="historique.html" class="nav-item"><i class="fas fa-chart-line"></i> Historique</a>
+            <a href="couts.html" class="nav-item"><i class="fas fa-euro-sign"></i> Coûts & facture</a>
+            <a href="recommandations.html" class="nav-item active"><i class="fas fa-lightbulb"></i> Recommandations</a>
+            <a href="alertes.html" class="nav-item"><i class="fas fa-bell"></i> Alertes</a>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <div class="welcome">
+                <h1><i class="fas fa-lightbulb"></i> Recommandations personnalisées</h1>
+                <p>Des conseils pratiques pour réduire vos factures</p>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="userName">Utilisateur</span>
+                <button class="refresh-btn" onclick="chargerRecommandations()"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+
+        <!-- Résumé rapide -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-list-check"></i></div>
+                <div class="summary-text">
+                    <h3>Recommandations actives</h3>
+                    <div class="value" id="nbRecommandations">0</div>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-coins"></i></div>
+                <div class="summary-text">
+                    <h3>Économie potentielle totale</h3>
+                    <div class="value" id="economieTotale">0</div>
+                    <small>FCFA / mois</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des recommandations -->
+        <div id="recContainer" class="rec-list">
+            <div class="rec-card">Chargement des recommandations...</div>
+        </div>
+    </div>
+
+    <script>
+        const TAUX_FCFA = 656;
+        let userTarifEuro = 0.20;
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('check-auth.php');
+                const data = await res.json();
+                if (!data.success) { window.location.href = 'connexion.html'; return false; }
+                document.getElementById('userName').innerText = data.data.nom;
+                const userRes = await fetch('get_user.php');
+                const userData = await userRes.json();
+                if (userData.success) userTarifEuro = userData.data.tarif_kWh || 0.20;
+                return true;
+            } catch(e) { window.location.href = 'connexion.html'; return false; }
+        }
+
+        async function chargerRecommandations() {
+            try {
+                const res = await fetch('get_appareils.php');
+                const data = await res.json();
+                if (!data.success || !data.data || data.data.length === 0) {
+                    document.getElementById('recContainer').innerHTML = `
+                        <div class="rec-card">
+                            <div class="rec-header"><i class="fas fa-info-circle"></i><h3>Aucun appareil</h3></div>
+                            <div class="rec-desc">Ajoutez des appareils pour recevoir des recommandations personnalisées.</div>
+                        </div>`;
+                    document.getElementById('nbRecommandations').innerText = '0';
+                    document.getElementById('economieTotale').innerText = '0';
+                    return;
+                }
+                const appareils = data.data;
+                // Calculer la consommation mensuelle et le coût mensuel FCFA pour chaque appareil
+                let consoMoisTot = 0;
+                const appareilsDetail = appareils.map(app => {
+                    const consoJour = (app.puissance_w * app.heures_par_jour * app.quantite) / 1000;
+                    const consoMois = consoJour * 30;
+                    const coutMoisEuro = consoMois * userTarifEuro;
+                    const coutMoisFCFA = coutMoisEuro * TAUX_FCFA;
+                    consoMoisTot += consoMois;
+                    return { ...app, consoMois, coutMoisFCFA };
+                });
+                const consoMoisTotale = consoMoisTot;
+                const coutTotalFCFA = consoMoisTotale * userTarifEuro * TAUX_FCFA;
+
+                // Générer les recommandations
+                const recommandations = [];
+                let economieTotale = 0;
+
+                // Règle 1 : appareil > 10h/jour → économie en réduisant à 8h
+                for (let app of appareilsDetail) {
+                    if (app.heures_par_jour > 10) {
+                        const heuresActuelles = app.heures_par_jour;
+                        const coutActuel = app.coutMoisFCFA;
+                        const heuresCible = 8;
+                        const coutCible = (app.puissance_w * heuresCible * 30 * app.quantite / 1000) * userTarifEuro * TAUX_FCFA;
+                        const economie = Math.max(0, coutActuel - coutCible);
+                        if (economie > 0) {
+                            economieTotale += economie;
+                            recommandations.push({
+                                titre: "⏰ Réduire le temps d'utilisation",
+                                description: `Cet appareil fonctionne ${app.heures_par_jour}h/jour. En le limitant à 8h/jour, vous réalisez une belle économie.`,
+                                appareil: app.nom,
+                                economie: economie,
+                                type: "heures"
+                            });
+                        }
+                    }
+                }
+
+                // Règle 2 : appareil consommant plus de 30% du total → réduction 20%
+                for (let app of appareilsDetail) {
+                    const pourcentage = (app.consoMois / consoMoisTotale) * 100;
+                    if (pourcentage > 30) {
+                        const economie = app.coutMoisFCFA * 0.2;
+                        economieTotale += economie;
+                        recommandations.push({
+                            titre: "⚠️ Appareil très énergivore",
+                            description: `Cet appareil représente ${pourcentage.toFixed(1)}% de votre consommation totale. Réduire son utilisation de 20% pourrait faire la différence.`,
+                            appareil: app.nom,
+                            economie: economie,
+                            type: "energivore"
+                        });
+                    }
+                }
+
+                // Règle 3 : appareil de puissance > 1500W
+                for (let app of appareilsDetail) {
+                    if (app.puissance_w > 1500) {
+                        const economie = app.coutMoisFCFA * 0.15; // 15% d'économie suggérée
+                        economieTotale += economie;
+                        recommandations.push({
+                            titre: "🔌 Appareil très puissant",
+                            description: `Cet appareil dépasse 1500W. Envisagez de le remplacer par un modèle plus efficace ou de réduire fortement son usage.`,
+                            appareil: app.nom,
+                            economie: economie,
+                            type: "puissance"
+                        });
+                    }
+                }
+
+                // Règle 4 : conseil général veille (7% du total)
+                const economieVeille = coutTotalFCFA * 0.07;
+                economieTotale += economieVeille;
+                recommandations.push({
+                    titre: "💤 Débranchez les veilles",
+                    description: "Les appareils en veille consomment jusqu'à 7% de votre facture. Utilisez des multiprises avec interrupteur.",
+                    appareil: "Tous les appareils",
+                    economie: economieVeille,
+                    type: "veille"
+                });
+
+                // Éliminer les doublons (même appareil pour plusieurs règles ? on garde tout, c'est pertinent)
+                // Trier par économie décroissante
+                recommandations.sort((a,b) => b.economie - a.economie);
+
+                // Mise à jour des résumés
+                document.getElementById('nbRecommandations').innerText = recommandations.length;
+                document.getElementById('economieTotale').innerText = Math.round(economieTotale).toLocaleString();
+
+                // Affichage des cartes
+                const container = document.getElementById('recContainer');
+                container.innerHTML = '';
+                for (let rec of recommandations) {
+                    const card = document.createElement('div');
+                    card.className = 'rec-card';
+                    card.innerHTML = `
+                        <div class="rec-header">
+                            <i class="fas ${rec.type === 'heures' ? 'fa-clock' : (rec.type === 'energivore' ? 'fa-chart-line' : (rec.type === 'puissance' ? 'fa-bolt' : 'fa-bed'))}"></i>
+                            <h3>${rec.titre}</h3>
+                        </div>
+                        <div class="rec-appareil"><i class="fas fa-plug"></i> ${escapeHtml(rec.appareil)}</div>
+                        <div class="rec-desc">${rec.description}</div>
+                        <div class="rec-economy"><i class="fas fa-chart-line"></i> Économie potentielle : ${Math.round(rec.economie).toLocaleString()} FCFA/mois</div>
+                    `;
+                    container.appendChild(card);
+                }
+            } catch(err) {
+                console.error(err);
+                document.getElementById('recContainer').innerHTML = '<div class="rec-card">Erreur de chargement des recommandations</div>';
+            }
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+        async function handleLogout() { await fetch('logout.php'); window.location.href = 'connexion.html'; }
+
+        window.onload = async () => {
+            if (await checkAuth()) chargerRecommandations();
+        };
+    </script>
+</body>
+</html>

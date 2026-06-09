@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique - EcoEnergy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f3f4f6; color: #1f2937; }
+        :root { --bleu-principal: #2563eb; --bleu-fonce: #1e40af; --vert-principal: #10b981; --vert-fonce: #059669; --blanc: #fff; --gris-clair: #f3f4f6; --gris-texte: #4b5563; --rouge-erreur: #ef4444; --orange-warning: #f59e0b; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100%; background: var(--blanc); box-shadow: 2px 0 10px rgba(0,0,0,0.05); z-index: 100; }
+        .sidebar-header { padding: 1.5rem; text-align: center; border-bottom: 1px solid #e5e7eb; }
+        .sidebar-header i { font-size: 2rem; color: var(--vert-principal); }
+        .sidebar-header h2 { margin-top: 0.5rem; color: var(--bleu-principal); font-size: 1.3rem; }
+        .nav-menu { padding: 1.5rem 0; }
+        .nav-item { padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; color: var(--gris-texte); text-decoration: none; border-left: 3px solid transparent; }
+        .nav-item:hover, .nav-item.active { background: #eff6ff; color: var(--bleu-principal); border-left-color: var(--bleu-principal); font-weight: 600; }
+        .logout-btn { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; padding: 0.75rem; background: #fee2e2; color: var(--rouge-erreur); border: none; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 600; }
+        .main-content { margin-left: 260px; padding: 1.5rem; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; }
+        .welcome h1 { font-size: 1.5rem; color: var(--bleu-fonce); }
+        .user-info { display: flex; align-items: center; gap: 1rem; background: var(--blanc); padding: 0.5rem 1rem; border-radius: 40px; }
+        .period-selector { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .period-btn { background: var(--blanc); border: 1px solid #e5e7eb; padding: 0.5rem 1rem; border-radius: 30px; cursor: pointer; transition: 0.2s; }
+        .period-btn.active { background: var(--bleu-principal); color: white; border-color: var(--bleu-principal); }
+        .chart-container { background: var(--blanc); border-radius: 20px; padding: 1.2rem; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .table-container { background: var(--blanc); border-radius: 20px; padding: 1.2rem; overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: var(--gris-clair); }
+        @media (max-width: 768px) { .sidebar { left: -260px; } .main-content { margin-left: 0; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-bolt"></i><h2>Eco<span>Energy</span></h2></div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="appareils.html" class="nav-item"><i class="fas fa-plug"></i> Mes appareils</a>
+            <a href="historique.html" class="nav-item active"><i class="fas fa-chart-line"></i> Historique</a>
+            <a href="couts.html" class="nav-item"><i class="fas fa-euro-sign"></i> Coûts & facture</a>
+            <a href="recommandations.html" class="nav-item"><i class="fas fa-lightbulb"></i> Recommandations</a>
+            <a href="alertes.html" class="nav-item"><i class="fas fa-bell"></i> Alertes</a>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+    </div>
+    <div class="main-content">
+        <div class="top-header">
+            <div class="welcome"><h1><i class="fas fa-chart-line"></i> Historique de consommation</h1><p>Évolution dans le temps</p></div>
+            <div class="user-info"><i class="fas fa-user-circle"></i><span id="userName">Utilisateur</span></div>
+        </div>
+        <div class="period-selector">
+            <button class="period-btn" data-period="7j">📅 7 derniers jours</button>
+            <button class="period-btn active" data-period="30j">📅 30 derniers jours</button>
+            <button class="period-btn" data-period="3m">📅 3 derniers mois</button>
+        </div>
+        <div class="chart-container">
+            <canvas id="historyChart" height="100"></canvas>
+        </div>
+        <div class="table-container">
+            <h3 style="margin-bottom: 1rem;">📋 Détail journalier</h3>
+            <table id="historyTable">
+                <thead><tr><th>Date</th><th>Consommation (kWh)</th><th>Coût (FCFA)</th></tr></thead>
+                <tbody id="historyTableBody"><tr><td colspan="3">Chargement...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        const TAUX_FCFA = 656;
+        let historyChart = null;
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('check-auth.php');
+                const data = await res.json();
+                if (!data.success) {
+                    window.location.href = 'connexion.html';
+                    return false;
+                }
+                document.getElementById('userName').innerText = data.data.nom;
+                return true;
+            } catch(e) { window.location.href = 'connexion.html'; return false; }
+        }
+
+        async function chargerHistorique(periode) {
+            try {
+                const response = await fetch('get_historique.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ periode: periode })
+                });
+                const result = await response.json();
+                if (!result.success) {
+                    document.getElementById('historyTableBody').innerHTML = `<tr><td colspan="3">Erreur : ${result.message}</td></tr>`;
+                    return;
+                }
+                const data = result.data;
+                if (data.length === 0) {
+                    document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="3">Aucune donnée pour cette période.</td></tr>';
+                    if (historyChart) historyChart.destroy();
+                    return;
+                }
+                const labels = data.map(d => d.date_releve);
+                const consos = data.map(d => parseFloat(d.consommation_kWh));
+                const couts = data.map(d => Math.round(parseFloat(d.cout_estime) * TAUX_FCFA));
+                if (historyChart) historyChart.destroy();
+                const ctx = document.getElementById('historyChart').getContext('2d');
+                historyChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Consommation (kWh)',
+                            data: consos,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#10b981',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'kWh' } } } }
+                });
+                // Remplir tableau
+                const tbody = document.getElementById('historyTableBody');
+                tbody.innerHTML = data.map((d, i) => `
+                    <tr>
+                        <td>${d.date_releve}</td>
+                        <td>${parseFloat(d.consommation_kWh).toFixed(1)} kWh</td>
+                        <td>${couts[i]} FCFA</td>
+                    </tr>
+                `).join('');
+            } catch(err) {
+                console.error(err);
+                document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="3">Erreur de connexion</td></tr>';
+            }
+        }
+
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                chargerHistorique(btn.getAttribute('data-period'));
+            });
+        });
+
+        async function handleLogout() {
+            await fetch('logout.php');
+            window.location.href = 'connexion.html';
+        }
+
+        window.onload = async () => {
+            if (await checkAuth()) chargerHistorique('30j');
+        };
+    </script>
+</body>
+</html>

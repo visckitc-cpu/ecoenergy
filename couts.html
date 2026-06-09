@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coûts & facture - EcoEnergy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Librairies pour le PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f0fa 100%);
+            color: #1f2937;
+        }
+        :root {
+            --bleu-principal: #0f3b5f;
+            --bleu-clair: #1e6f9f;
+            --vert-principal: #2e8b57;
+            --vert-clair: #3cb371;
+            --blanc: #ffffff;
+            --gris-fond: #f8fafc;
+            --gris-texte: #334155;
+            --gris-bordure: #e2e8f0;
+            --ombre: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+        /* Sidebar (identique aux autres pages) */
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 260px; height: 100%;
+            background: var(--blanc); box-shadow: 2px 0 15px rgba(0,0,0,0.05); z-index: 100;
+        }
+        .sidebar-header { padding: 1.8rem 1.5rem; text-align: center; border-bottom: 1px solid var(--gris-bordure); }
+        .sidebar-header i { font-size: 2rem; color: var(--vert-principal); }
+        .sidebar-header h2 { margin-top: 0.5rem; color: var(--bleu-principal); font-size: 1.4rem; }
+        .nav-menu { padding: 1.5rem 0; }
+        .nav-item {
+            padding: 0.8rem 1.8rem; display: flex; align-items: center; gap: 0.8rem;
+            color: var(--gris-texte); text-decoration: none; transition: 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: #eef2ff; color: var(--bleu-principal);
+            border-left-color: var(--vert-principal); font-weight: 600;
+        }
+        .logout-btn {
+            position: absolute; bottom: 1.5rem; left: 1rem; right: 1rem;
+            background: #fee2e2; color: #dc2626; border: none; border-radius: 40px;
+            padding: 0.7rem; cursor: pointer; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .main-content { margin-left: 260px; padding: 2rem; }
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+        .welcome h1 { font-size: 1.8rem; color: var(--bleu-principal); font-weight: 600; }
+        .welcome p { color: var(--gris-texte); margin-top: 0.3rem; }
+        .user-info {
+            background: var(--blanc); padding: 0.5rem 1.2rem; border-radius: 60px;
+            display: flex; align-items: center; gap: 0.8rem; box-shadow: var(--ombre);
+        }
+        .user-info i { font-size: 1.8rem; color: var(--bleu-clair); }
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem; margin-bottom: 2.5rem;
+        }
+        .kpi-card {
+            background: var(--blanc); border-radius: 32px; padding: 1.5rem;
+            box-shadow: var(--ombre); transition: transform 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .kpi-card:hover { transform: translateY(-5px); }
+        .kpi-left h3 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 0.5rem; }
+        .kpi-left .value { font-size: 2.2rem; font-weight: 800; color: var(--bleu-principal); }
+        .kpi-right i { font-size: 2.5rem; color: var(--vert-clair); opacity: 0.7; }
+        /* Tableau */
+        .table-container {
+            background: var(--blanc); border-radius: 28px; padding: 1.8rem;
+            box-shadow: var(--ombre); overflow-x: auto;
+        }
+        .table-container h3 {
+            display: flex; align-items: center; gap: 0.6rem;
+            font-size: 1.3rem; color: var(--bleu-principal); margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th { text-align: left; padding: 1rem 0.5rem; background: var(--gris-fond); color: var(--bleu-principal); font-weight: 600; }
+        td { padding: 1rem 0.5rem; border-bottom: 1px solid var(--gris-bordure); }
+        .pourcentage { font-weight: 600; color: var(--vert-principal); background: #e0f2fe; padding: 0.2rem 0.6rem; border-radius: 30px; display: inline-block; }
+        .total-row { background: #f1f5f9; font-weight: 700; border-top: 2px solid var(--gris-bordure); }
+        .total-row td { padding: 1rem 0.5rem; font-size: 1.05rem; }
+        /* Bouton PDF */
+        .pdf-btn {
+            background: #dc2626; color: white; border: none; border-radius: 40px;
+            padding: 0.5rem 1.2rem; cursor: pointer; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            transition: 0.2s; margin-left: 1rem;
+        }
+        .pdf-btn:hover { background: #b91c1c; transform: scale(0.96); }
+        .refresh-btn {
+            background: var(--bleu-clair); color: white; border: none;
+            padding: 0.4rem 1rem; border-radius: 40px; cursor: pointer;
+            margin-left: 1rem;
+        }
+        @media (max-width: 768px) {
+            .sidebar { left: -260px; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-bolt"></i><h2>Eco<span style="color: var(--vert-principal);">Energy</span></h2></div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="appareils.html" class="nav-item"><i class="fas fa-plug"></i> Mes appareils</a>
+            <a href="historique.html" class="nav-item"><i class="fas fa-chart-line"></i> Historique</a>
+            <a href="couts.html" class="nav-item active"><i class="fas fa-euro-sign"></i> Coûts & facture</a>
+            <a href="recommandations.html" class="nav-item"><i class="fas fa-lightbulb"></i> Recommandations</a>
+            <a href="alertes.html" class="nav-item"><i class="fas fa-bell"></i> Alertes</a>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <div class="welcome">
+                <h1><i class="fas fa-chart-simple"></i> Analyse financière</h1>
+                <p>Estimation de vos dépenses (tarif personnalisé en FCFA)</p>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="userName">Utilisateur</span>
+                <button class="refresh-btn" onclick="chargerCouts()"><i class="fas fa-sync-alt"></i></button>
+                <button class="pdf-btn" onclick="genererPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+            </div>
+        </div>
+
+        <!-- Conteneur pour l'export PDF -->
+        <div id="pdfContent">
+            <!-- 3 KPI Cards -->
+            <div class="kpi-grid" id="kpiContainer">
+                <div class="kpi-card">
+                    <div class="kpi-left"><h3><i class="fas fa-sun"></i> Coût journalier</h3><div class="value" id="coutJour">0</div><small>FCFA / jour</small></div>
+                    <div class="kpi-right"><i class="fas fa-charging-station"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-left"><h3><i class="fas fa-calendar-alt"></i> Coût mensuel</h3><div class="value" id="coutMois">0</div><small>FCFA / mois</small></div>
+                    <div class="kpi-right"><i class="fas fa-chart-line"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-left"><h3><i class="fas fa-calendar-week"></i> Coût annuel</h3><div class="value" id="coutAn">0</div><small>FCFA / an</small></div>
+                    <div class="kpi-right"><i class="fas fa-coins"></i></div>
+                </div>
+            </div>
+
+            <!-- Tableau -->
+            <div class="table-container">
+                <h3><i class="fas fa-table-list"></i> Répartition de la facture mensuelle</h3>
+                <table id="costTable">
+                    <thead><tr><th>Appareil</th><th>Part %</th><th>Coût mensuel (FCFA)</th></tr></thead>
+                    <tbody id="tableBody"><tr><td colspan="3">Chargement...</td></tr></tbody>
+                    <tfoot id="tableFooter"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TAUX_FCFA = 656;
+        let userTarifEuro = 0.20;
+        let currentUserName = '';
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('check-auth.php');
+                const data = await res.json();
+                if (!data.success) { window.location.href = 'connexion.html'; return false; }
+                document.getElementById('userName').innerText = data.data.nom;
+                currentUserName = data.data.nom;
+                const userRes = await fetch('get_user.php');
+                const userData = await userRes.json();
+                if (userData.success) userTarifEuro = userData.data.tarif_kWh || 0.20;
+                return true;
+            } catch(e) { window.location.href = 'connexion.html'; return false; }
+        }
+
+        async function chargerCouts() {
+            try {
+                const res = await fetch('get_appareils.php');
+                const data = await res.json();
+                if (!data.success || !data.data || data.data.length === 0) {
+                    document.getElementById('tableBody').innerHTML = '<tr><td colspan="3">Aucun appareil. Ajoutez-en pour voir les coûts.</td></tr>';
+                    document.getElementById('coutJour').innerText = '0';
+                    document.getElementById('coutMois').innerText = '0';
+                    document.getElementById('coutAn').innerText = '0';
+                    return;
+                }
+                const appareils = data.data;
+                let consoJourTot = 0, consoMoisTot = 0;
+                const details = [];
+                for (let app of appareils) {
+                    const consoJour = (app.puissance_w * app.heures_par_jour * app.quantite) / 1000;
+                    const consoMois = consoJour * 30;
+                    const coutMoisFCFA = consoMois * userTarifEuro * TAUX_FCFA;
+                    consoJourTot += consoJour;
+                    consoMoisTot += consoMois;
+                    details.push({ nom: app.nom, consoMois, coutMois: coutMoisFCFA });
+                }
+                const coutJourFCFA = consoJourTot * userTarifEuro * TAUX_FCFA;
+                const coutMoisFCFA = consoMoisTot * userTarifEuro * TAUX_FCFA;
+                const coutAnFCFA = coutMoisFCFA * 12;
+
+                document.getElementById('coutJour').innerText = Math.round(coutJourFCFA);
+                document.getElementById('coutMois').innerText = Math.round(coutMoisFCFA);
+                document.getElementById('coutAn').innerText = Math.round(coutAnFCFA);
+
+                details.sort((a,b) => b.coutMois - a.coutMois);
+                const totalCout = details.reduce((s,d) => s + d.coutMois, 0);
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+                for (let d of details) {
+                    const pourcent = totalCout > 0 ? (d.coutMois / totalCout * 100).toFixed(1) : 0;
+                    tbody.innerHTML += `<tr>
+                        <td><i class="fas fa-plug"></i> <strong>${escapeHtml(d.nom)}</strong></td>
+                        <td><span class="pourcentage">${pourcent} %</span></td>
+                        <td>${Math.round(d.coutMois).toLocaleString()} FCFA</td>
+                    </tr>`;
+                }
+                document.getElementById('tableFooter').innerHTML = `<tr class="total-row">
+                    <td><strong>Total général</strong></td>
+                    <td><strong>100 %</strong></td>
+                    <td><strong>${Math.round(totalCout).toLocaleString()} FCFA</strong></td>
+                </tr>`;
+            } catch(err) {
+                console.error(err);
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="3">Erreur de chargement</td></tr>';
+            }
+        }
+
+        async function genererPDF() {
+            const element = document.getElementById('pdfContent');
+            if (!element) return;
+            // Ajouter un en-tête temporaire pour le PDF
+            const originalTitle = document.querySelector('.welcome h1')?.innerHTML || 'Analyse financière';
+            const dateStr = new Date().toLocaleDateString('fr-FR');
+            const header = document.createElement('div');
+            header.style.textAlign = 'center';
+            header.style.marginBottom = '20px';
+            header.style.fontFamily = 'sans-serif';
+            header.innerHTML = `<h2 style="color:#0f3b5f;">EcoEnergy - Rapport des coûts</h2>
+                                <p>Utilisateur : ${currentUserName} | Date : ${dateStr}</p>
+                                <hr>`;
+            // Cloner pour ne pas affecter l'affichage
+            const clone = element.cloneNode(true);
+            clone.prepend(header);
+            clone.style.backgroundColor = 'white';
+            clone.style.padding = '20px';
+            clone.style.width = '800px';
+            clone.style.margin = '0 auto';
+            document.body.appendChild(clone);
+            try {
+                const canvas = await html2canvas(clone, { scale: 2, backgroundColor: '#ffffff' });
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                pdf.save(`couts_${currentUserName}_${dateStr}.pdf`);
+            } catch (err) {
+                console.error('Erreur PDF:', err);
+                alert('Erreur lors de la génération du PDF');
+            } finally {
+                document.body.removeChild(clone);
+            }
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+        async function handleLogout() { await fetch('logout.php'); window.location.href = 'connexion.html'; }
+
+        window.onload = async () => {
+            if (await checkAuth()) chargerCouts();
+        };
+    </script>
+</body>
+</html>

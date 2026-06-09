@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EcoEnergy | Solution intelligente de consommation énergétique</title>
+    <!-- Font Awesome 6 (gratuit) pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff; /* Blanc pur pour le fond */
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* Couleurs principales */
+        :root {
+            --bleu-principal: #2563eb;
+            --bleu-fonce: #1e40af;
+            --vert-principal: #10b981;
+            --vert-fonce: #059669;
+            --blanc: #ffffff;
+            --gris-clair: #f3f4f6;
+            --gris-texte: #4b5563;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--blanc);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--bleu-principal);
+        }
+
+        .logo i {
+            color: var(--vert-principal);
+            font-size: 1.8rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--bleu-principal);
+            color: var(--bleu-principal);
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: var(--bleu-principal);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--vert-principal);
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: var(--vert-fonce);
+            transform: translateY(-2px);
+        }
+
+        /* Hero section */
+        .hero {
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            padding: 4rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .hero-content {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .hero-content h1 {
+            font-size: 2.8rem;
+            color: var(--bleu-principal);
+            margin-bottom: 1rem;
+        }
+
+        .hero-content .highlight {
+            color: var(--vert-principal);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--gris-texte);
+            margin-bottom: 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .hero-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .hero-image i {
+            font-size: 12rem;
+            color: var(--bleu-principal);
+            background: white;
+            padding: 1rem;
+            border-radius: 50%;
+            box-shadow: 0 20px 35px -10px rgba(37,99,235,0.2);
+        }
+
+        /* Section problèmes */
+        .problems {
+            padding: 4rem 2rem;
+            background: var(--blanc);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--bleu-principal);
+            margin-bottom: 3rem;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: var(--gris-clair);
+            padding: 2rem;
+            border-radius: 24px;
+            flex: 1;
+            min-width: 220px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-bottom: 4px solid var(--vert-principal);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--bleu-principal);
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            margin-bottom: 0.75rem;
+            color: var(--bleu-fonce);
+        }
+
+        .card p {
+            color: var(--gris-texte);
+        }
+
+        /* Fonctionnalités */
+        .features {
+            background: #f9fafb;
+            padding: 4rem 2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .feature-item {
+            background: var(--blanc);
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            border-left: 5px solid var(--vert-principal);
+        }
+
+        .feature-item i {
+            color: var(--bleu-principal);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-item h3 {
+            margin-bottom: 0.5rem;
+            color: var(--bleu-principal);
+        }
+
+        /* CTA final */
+        .cta {
+            background: linear-gradient(120deg, var(--bleu-principal), var(--vert-principal));
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+            border-radius: 40px;
+            margin: 3rem 2rem;
+        }
+
+        .cta h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta .btn-white {
+            background: white;
+            color: var(--bleu-principal);
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+            transition: 0.3s;
+        }
+
+        .cta .btn-white:hover {
+            transform: scale(1.05);
+            background: #f0fdf4;
+        }
+
+        /* Footer */
+        footer {
+            background: #1f2937;
+            color: #9ca3af;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .hero-image i {
+                font-size: 6rem;
+            }
+            .cta {
+                margin: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barre de navigation -->
+<nav class="navbar">
+    <div class="logo">
+        <i class="fas fa-bolt"></i>
+        <span>Eco<span style="color: var(--vert-principal);">Energy</span></span>
+    </div>
+    <div class="nav-buttons">
+        <a href="connexion.html" class="btn-outline"><i class="fas fa-sign-in-alt"></i> Connexion</a>
+        <a href="inscription.html" class="btn-primary"><i class="fas fa-user-plus"></i> Créer un compte</a>
+    </div>
+</nav>
+
+<!-- Section Héro -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Maîtrisez votre <span class="highlight">énergie</span>, <br>réduisez votre <span class="highlight">facture</span></h1>
+        <p>Suivez, analysez et optimisez votre consommation électrique en temps réel grâce à notre système intelligent. Économisez jusqu'à 30% sur vos factures.</p>
+        <div class="hero-buttons">
+            <a href="inscription.html" class="btn-primary btn-large"><i class="fas fa-rocket"></i> Commencer gratuitement</a>
+            <a href="#features" class="btn-outline btn-large"><i class="fas fa-play-circle"></i> Découvrir</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <i class="fas fa-charging-station"></i>
+    </div>
+</section>
+
+<!-- Section Problèmes identifiés -->
+<section class="problems">
+    <h2 class="section-title">Les défis de votre consommation</h2>
+    <div class="cards">
+        <div class="card">
+            <i class="fas fa-chart-line"></i>
+            <h3>Factures élevées</h3>
+            <p>Des pics de consommation non maîtrisés qui alourdissent vos dépenses.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-plug"></i>
+            <h3>Mauvaise utilisation</h3>
+            <p>Appareils laissés en veille, usage inefficace des équipements.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-trash-alt"></i>
+            <h3>Gaspillage énergétique</h3>
+            <p>Jusqu'à 15% d'énergie perdue sans suivi intelligent.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-bell-slash"></i>
+            <h3>Manque de sensibilisation</h3>
+            <p>Absence d'alertes et de conseils personnalisés.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Section Fonctionnalités clés -->
+<section class="features" id="features">
+    <h2 class="section-title">Une solution complète</h2>
+    <div class="feature-grid">
+        <div class="feature-item">
+            <i class="fas fa-calculator"></i>
+            <h3>Calcul précis</h3>
+            <p>Estimation de la consommation kWh et du coût par appareil.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-chart-pie"></i>
+            <h3>Suivi graphique</h3>
+            <p>Visualisation claire de vos tendances sur la semaine ou le mois.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-lightbulb"></i>
+            <h3>Recommandations</h3>
+            <p>Astuces pour réduire votre consommation et remplacer les appareils énergivores.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Alertes intelligentes</h3>
+            <p>Soyez notifié en cas de dépassement ou de facture anormale.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-file-pdf"></i>
+            <h3>Export PDF</h3>
+            <p>Téléchargez vos rapports de consommation en un clic.</p>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-users"></i>
+            <h3>Multi-utilisateur</h3>
+            <p>Gérez toute la famille ou une équipe facilement.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Appel à l'action -->
+<div class="cta">
+    <h2>Prêt à faire des économies ?</h2>
+    <p>Rejoignez EcoEnergy et reprenez le contrôle de votre énergie.</p>
+    <a href="inscription.html" class="btn-white"><i class="fas fa-check-circle"></i> Créer mon compte gratuitement</a>
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2026 EcoEnergy - Solution intelligente de consommation énergétique</p>
+    <p style="margin-top: 0.5rem; font-size: 0.8rem;">
+        <i class="fas fa-leaf" style="color: var(--vert-principal);"></i> 
+        Pour une énergie plus responsable
+    </p>
+</footer>
+
+<!-- Petit script pour animations douces -->
+<script>
+    // Ajoute un effet au scroll pour la navbar (optionnel)
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 10) {
+            navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+        } else {
+            navbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.05)';
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes appareils - EcoEnergy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f3f4f6; color: #1f2937; }
+        :root { --bleu-principal: #2563eb; --bleu-fonce: #1e40af; --vert-principal: #10b981; --vert-fonce: #059669; --blanc: #fff; --gris-clair: #f3f4f6; --gris-texte: #4b5563; --rouge-erreur: #ef4444; --orange-warning: #f59e0b; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100%; background: var(--blanc); box-shadow: 2px 0 10px rgba(0,0,0,0.05); z-index: 100; }
+        .sidebar-header { padding: 1.5rem; text-align: center; border-bottom: 1px solid #e5e7eb; }
+        .sidebar-header i { font-size: 2rem; color: var(--vert-principal); }
+        .sidebar-header h2 { margin-top: 0.5rem; color: var(--bleu-principal); font-size: 1.3rem; }
+        .nav-menu { padding: 1.5rem 0; }
+        .nav-item { padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; color: var(--gris-texte); text-decoration: none; border-left: 3px solid transparent; }
+        .nav-item:hover, .nav-item.active { background: #eff6ff; color: var(--bleu-principal); border-left-color: var(--bleu-principal); font-weight: 600; }
+        .logout-btn { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; padding: 0.75rem; background: #fee2e2; color: var(--rouge-erreur); border: none; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 600; }
+        .main-content { margin-left: 260px; padding: 1.5rem; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; }
+        .welcome h1 { font-size: 1.5rem; color: var(--bleu-fonce); }
+        .user-info { display: flex; align-items: center; gap: 1rem; background: var(--blanc); padding: 0.5rem 1rem; border-radius: 40px; }
+        .btn-add { background: var(--vert-principal); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 40px; cursor: pointer; font-weight: 600; margin-bottom: 1.5rem; }
+        .table-container { background: var(--blanc); border-radius: 20px; padding: 1.5rem; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: var(--gris-clair); }
+        .badge-low { background: #d1fae5; color: var(--vert-principal); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; }
+        .badge-medium { background: #fef3c7; color: var(--orange-warning); padding: 0.25rem 0.75rem; border-radius: 20px; }
+        .badge-high { background: #fee2e2; color: var(--rouge-erreur); padding: 0.25rem 0.75rem; border-radius: 20px; }
+        .btn-edit { background: var(--bleu-principal); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 8px; cursor: pointer; margin-right: 0.5rem; }
+        .btn-delete { background: var(--rouge-erreur); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 8px; cursor: pointer; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: var(--blanc); border-radius: 24px; padding: 2rem; width: 90%; max-width: 500px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .close-modal { font-size: 1.5rem; cursor: pointer; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.3rem; font-weight: 600; }
+        input, select { width: 100%; padding: 0.7rem; border: 2px solid #e5e7eb; border-radius: 12px; }
+        .btn-submit { width: 100%; background: var(--vert-principal); color: white; border: none; padding: 0.8rem; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+        @media (max-width: 768px) { .sidebar { left: -260px; } .main-content { margin-left: 0; } }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-header"><i class="fas fa-bolt"></i><h2>Eco<span>Energy</span></h2></div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="appareils.html" class="nav-item active"><i class="fas fa-plug"></i> Mes appareils</a>
+        <a href="historique.html" class="nav-item"><i class="fas fa-chart-line"></i> Historique</a>
+        <a href="couts.html" class="nav-item"><i class="fas fa-euro-sign"></i> Coûts</a>
+        <a href="recommandations.html" class="nav-item"><i class="fas fa-lightbulb"></i> Recommandations</a>
+        <a href="alertes.html" class="nav-item"><i class="fas fa-bell"></i> Alertes</a>
+        <!--a href="profil.html" class="nav-item"><i class="fas fa-user-cog"></i> Mon profil</a-->
+    </div>
+    <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+</div>
+<div class="main-content">
+    <div class="top-header">
+        <div class="welcome"><h1><i class="fas fa-plug"></i> Mes appareils</h1><p>Gérez tous vos équipements électriques</p></div>
+        <div class="user-info"><i class="fas fa-user-circle"></i><span id="userName">Utilisateur</span></div>
+    </div>
+    <button class="btn-add" onclick="openAddModal()"><i class="fas fa-plus"></i> Ajouter un appareil</button>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Appareil</th><th>Type</th><th>Puissance</th><th>Heures/jour</th><th>Quantité</th><th>Consommation</th><th>Coût mensuel</th><th>Actions</th></tr></thead>
+            <tbody id="appareilsList"><tr><td colspan="8" style="text-align:center;">Chargement...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h2 id="modalTitle">Ajouter un appareil</h2><span class="close-modal" onclick="closeModal()">&times;</span></div>
+        <form id="appareilForm">
+            <input type="hidden" id="appareilId">
+            <div class="form-group">
+    <label>Nom de l'appareil</label>
+    <select id="nom" required>
+        <option value="">-- Sélectionnez un appareil --</option>
+        <option value="Réfrigérateur">Réfrigérateur</option>
+        <option value="Congélateur">Congélateur</option>
+        <option value="Lave-linge">Lave-linge</option>
+        <option value="Lave-vaisselle">Lave-vaisselle</option>
+        <option value="Four">Four</option>
+        <option value="Micro-ondes">Micro-ondes</option>
+        <option value="Télévision">Télévision</option>
+        <option value="Ordinateur">Ordinateur</option>
+        <option value="Climatiseur">Climatiseur</option>
+        <option value="Chauffe-eau">Chauffe-eau</option>
+        <option value="Radiateur">Radiateur</option>
+        <option value="Aspirateur">Aspirateur</option>
+        <option value="Fer à repasser">Fer à repasser</option>
+        <option value="Cafetière">Cafetière</option>
+        <option value="Grille-pain">Grille-pain</option>
+        <option value="Mixeur">Mixeur</option>
+        <option value="Sèche-cheveux">Sèche-cheveux</option>
+        <option value="Ventilateur">Ventilateur</option>
+        <option value="Machine à laver">Machine à laver</option>
+        <option value="Sèche-linge">Sèche-linge</option>
+        <option value="Pompe à chaleur">Pompe à chaleur</option>
+        <option value="Ballon d'eau chaude">Ballon d'eau chaude</option>
+        <option value="Box internet">Box internet</option>
+        <option value="Enceinte">Enceinte</option>
+        <option value="Lampe">Lampe</option>
+        <option value="Ampoule LED">Ampoule LED</option>
+    </select>
+</div>
+            <div class="form-group"><label>Type</label><select id="type"><option value="electromenager">Électroménager</option><option value="informatique">Informatique</option><option value="eclairage">Éclairage</option><option value="chauffage">Chauffage</option><option value="divers">Divers</option></select></div>
+            <div class="form-group"><label>Puissance (Watts)</label><input type="number" id="puissance_w" required placeholder="Ex: 150"></div>
+            <div class="form-group"><label>Heures/jour</label><input type="number" id="heures_par_jour" required step="0.5" placeholder="Ex: 5"></div>
+            <div class="form-group"><label>Quantité</label><input type="number" id="quantite" value="1" step="1"></div>
+            <button type="submit" class="btn-submit">Enregistrer</button>
+        </form>
+    </div>
+</div>
+<script>
+    const API_PATH = './';
+    let userTarifEuro = 0.20;
+    const TAUX_FCFA = 656;
+
+    async function checkAuth() {
+        try {
+            const res = await fetch(API_PATH + 'check-auth.php');
+            const data = await res.json();
+            if (!data.success) { window.location.href = 'connexion.html'; return; }
+            document.getElementById('userName').innerText = data.data.nom;
+            userTarifEuro = data.data.tarif_kWh || 0.20;
+            loadAppareils();
+        } catch(e) { console.error(e); window.location.href = 'connexion.html'; }
+    }
+
+    async function loadAppareils() {
+        try {
+            const res = await fetch(API_PATH + 'get_appareils.php');
+            const result = await res.json();
+            if (result.success && result.data) {
+                displayAppareils(result.data);
+            } else {
+                document.getElementById('appareilsList').innerHTML = '<tr><td colspan="8" style="text-align:center;">Aucun appareil. Cliquez sur "Ajouter un appareil".</td></tr>';
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    function displayAppareils(appareils) {
+        const tbody = document.getElementById('appareilsList');
+        tbody.innerHTML = '';
+        for (let app of appareils) {
+            const consoMensuelle = (app.puissance_w * app.heures_par_jour * app.quantite * 30) / 1000;
+            const coutMensuelFCFA = consoMensuelle * userTarifEuro * TAUX_FCFA;
+            let badgeClass = 'badge-low';
+            if (consoMensuelle > 100) badgeClass = 'badge-high';
+            else if (consoMensuelle > 50) badgeClass = 'badge-medium';
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${escapeHtml(app.nom)}</strong></td>
+                <td>${getTypeLabel(app.type)}</td>
+                <td>${app.puissance_w} W</td>
+                <td>${app.heures_par_jour} h</td>
+                <td>${app.quantite}</td>
+                <td><span class="${badgeClass}">${consoMensuelle.toFixed(1)} kWh/mois</span></td>
+                <td>${Math.round(coutMensuelFCFA)} FCFA</td>
+                <td>
+                    <button class="btn-edit" onclick="openEditModal(${app.id}, '${escapeHtml(app.nom)}', '${app.type}', ${app.puissance_w}, ${app.heures_par_jour}, ${app.quantite})"><i class="fas fa-edit"></i></button>
+                    <button class="btn-delete" onclick="deleteAppareil(${app.id})"><i class="fas fa-trash"></i></button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        }
+    }
+
+    function getTypeLabel(type) {
+        const types = { electromenager:'Électroménager', informatique:'Informatique', eclairage:'Éclairage', chauffage:'Chauffage', divers:'Divers' };
+        return types[type] || type;
+    }
+
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+
+    function openAddModal() {
+        document.getElementById('modalTitle').innerText = 'Ajouter un appareil';
+        document.getElementById('appareilId').value = '';
+        document.getElementById('nom').value = '';
+        document.getElementById('type').value = 'electromenager';
+        document.getElementById('puissance_w').value = '';
+        document.getElementById('heures_par_jour').value = '';
+        document.getElementById('quantite').value = '1';
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function openEditModal(id, nom, type, puissance, heures, quantite) {
+        document.getElementById('modalTitle').innerText = 'Modifier l\'appareil';
+        document.getElementById('appareilId').value = id;
+        document.getElementById('nom').value = nom;
+        document.getElementById('type').value = type;
+        document.getElementById('puissance_w').value = puissance;
+        document.getElementById('heures_par_jour').value = heures;
+        document.getElementById('quantite').value = quantite;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+    document.getElementById('appareilForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('appareilId').value;
+        const url = id ? API_PATH + 'update_appareil.php' : API_PATH + 'add_appareil.php';
+        const body = {
+            id: id ? parseInt(id) : undefined,
+            nom: document.getElementById('nom').value,
+            type: document.getElementById('type').value,
+            puissance_w: parseInt(document.getElementById('puissance_w').value),
+            heures_par_jour: parseFloat(document.getElementById('heures_par_jour').value),
+            quantite: parseInt(document.getElementById('quantite').value)
+        };
+        if (!id) delete body.id;
+        try {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const result = await res.json();
+            if (result.success) { closeModal(); loadAppareils(); }
+            else alert('Erreur: ' + result.message);
+        } catch(e) { alert('Erreur de connexion'); }
+    });
+
+    async function deleteAppareil(id) {
+        if (confirm('Supprimer cet appareil ?')) {
+            try {
+                const res = await fetch(API_PATH + 'delete_appareil.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+                const result = await res.json();
+                if (result.success) loadAppareils();
+                else alert('Erreur: ' + result.message);
+            } catch(e) { alert('Erreur'); }
+        }
+    }
+
+    async function handleLogout() { await fetch(API_PATH + 'logout.php'); window.location.href = 'connexion.html'; }
+
+    window.onclick = function(e) { if (e.target === document.getElementById('modal')) closeModal(); };
+    checkAuth();
+</script>
+</body>
+</html>
